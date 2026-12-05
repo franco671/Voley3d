@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+start "" http://localhost:8085
+node -e "const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary'};http.createServer((req,res)=>{let p=path.join('.',req.url==='/'?'index.html':req.url.split('?')[0]);fs.readFile(p,(err,data)=>{if(err){res.writeHead(404);res.end('Not found');return;}res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream'});res.end(data);});}).listen(8085,'0.0.0.0',()=>{console.log('Voley 3D corriendo en http://localhost:8085');const nets=os.networkInterfaces();for(const list of Object.values(nets))for(const i of list||[])if(i.family==='IPv4'&&!i.internal)console.log('Celular (Wi-Fi): http://'+i.address+':8085');console.log('(cerra esta ventana para salir)');});"
