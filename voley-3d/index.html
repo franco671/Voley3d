@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Vóley 3D Arcade — Copa Mundial</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Top Scoreboard HUD -->
+  <header id="hud-top" class="hidden">
+    <div class="score-pill">
+      <div class="team team-player">
+        <span id="badge-player" class="team-badge">🇦🇷 ARG</span>
+        <span id="sets-player" class="sets-num">0</span>
+        <span id="score-player" class="score-num">0</span>
+      </div>
+      <div class="score-center">
+        <span id="match-mode-label">SET 1 • 2V2</span>
+        <div id="wind-pill" class="wind-pill">💨 0 km/h</div>
+      </div>
+      <div class="team team-cpu">
+        <span id="score-cpu" class="score-num">0</span>
+        <span id="sets-cpu" class="sets-num">0</span>
+        <span id="badge-cpu" class="team-badge">🇧🇷 BRA</span>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-music" class="icon-btn" title="Música">🎵</button>
+      <button id="btn-sound" class="icon-btn" title="Sonido">🔊</button>
+      <button id="btn-menu" class="icon-btn" title="Menú">☰</button>
+    </div>
+  </header>
+
+  <!-- Center Callout Banner -->
+  <div id="callout" class="callout hidden">¡PUNTO!</div>
+
+  <!-- Bottom Power Bar (no control hints to avoid visual clutter) -->
+  <footer id="hud-bottom" class="hidden">
+    <div id="serve-bar-wrap" class="serve-bar-wrap hidden">
+      <span id="serve-label" class="serve-label">SAQUE (Espacio / Click)</span>
+      <div class="serve-bar-track">
+        <div id="serve-bar-fill" class="serve-bar-fill"></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Start / Pause / End Overlay -->
+  <div id="overlay" class="overlay">
+    <div class="menu-top-controls" aria-label="Controles del menú">
+      <button id="menu-time-toggle" class="menu-control-btn" type="button" title="Cambiar luz del estadio" aria-label="Cambiar luz del estadio">☀️</button>
+      <button id="menu-sound-toggle" class="menu-control-btn" type="button" aria-label="Alternar sonido">🔊</button>
+      <button id="menu-settings-shortcut" class="menu-control-btn" type="button" aria-label="Abrir ajustes">⚙</button>
+    </div>
+    <div class="modal">
+      <aside class="menu-hero" aria-label="Menú principal">
+        <div class="menu-brand">
+          <span class="menu-ball-mark"></span>
+          <span>VÓLEY <b>3D</b></span>
+          <span class="menu-edition">ARCADE</span>
+        </div>
+        <div class="menu-hero-copy">
+          <h2>VIVÍ CADA<br /><em>RALLY.</em></h2>
+        </div>
+        <nav id="menu-main-actions" class="menu-main-actions" aria-label="Elegir modo de juego">
+          <div class="menu-quick-row">
+            <button id="menu-quick" class="menu-action is-primary" type="button">
+              <span class="menu-action-stack">
+                <span class="menu-action-label">PARTIDO RÁPIDO</span>
+                <span id="menu-matchup-pill" class="menu-matchup-pill">ARG vs BRA • 2V2 • DÍA</span>
+              </span>
+            </button>
+            <button id="menu-quick-edit" class="menu-quick-edit" type="button" title="Configurar partido rápido" aria-label="Configurar partido rápido">✎</button>
+          </div>
+          <button id="menu-tournament" class="menu-action" type="button">
+            <span class="menu-action-label">TORNEO</span>
+            <span id="menu-tourn-badge" class="menu-badge hidden">EN CURSO</span>
+            <span class="menu-action-arrow">›</span>
+          </button>
+          <button id="menu-practice" class="menu-action" type="button">
+            <span class="menu-action-label">PRÁCTICA</span>
+            <span class="menu-action-arrow">›</span>
+          </button>
+          <button id="menu-two-player" class="menu-action" type="button">
+            <span class="menu-action-label">2 JUGADORES</span>
+            <span class="menu-action-arrow">›</span>
+          </button>
+          <button id="menu-settings" class="menu-action" type="button">
+            <span class="menu-action-label">AJUSTES</span>
+            <span class="menu-action-arrow">›</span>
+          </button>
+        </nav>
+      </aside>
+      <section id="menu-config" class="menu-config hidden">
+        <button id="menu-config-back" class="menu-back" type="button">← MENÚ</button>
+        <div class="modal-tag">PREVIA DE PARTIDO</div>
+        <h1 id="modal-title">VÓLEY 3D</h1>
+        <p id="modal-subtitle">Elegí tu partido.</p>
+
+      <div id="modal-setup" class="setup-grid">
+        <div class="setup-group">
+          <label>Modo</label>
+          <div class="segmented" id="mode-select">
+            <button data-mode="1v1">1v1</button>
+            <button data-mode="2v2" class="active">2v2</button>
+            <button data-mode="2p">2P Local</button>
+            <button data-mode="coop2p">2P Co-op</button>
+            <button data-mode="tournament">Torneo</button>
+            <button data-mode="tournament2p">Torneo 2P</button>
+            <button data-mode="practice">Práctica</button>
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <div class="setup-group">
+            <label>Selección</label>
+            <select id="nation-select" class="select-input"></select>
+          </div>
+          <div class="setup-group" id="group-opp">
+            <label id="opp-label">Rival</label>
+            <select id="opp-select" class="select-input"></select>
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <div class="setup-group" id="group-sets">
+            <label>Partido</label>
+            <div class="segmented" id="format-select">
+              <button data-fmt="1x15" class="active">1 × 15</button>
+              <button data-fmt="3x21">3 × 21</button>
+            </div>
+          </div>
+          <div class="setup-group" id="group-time">
+            <label>Estadio</label>
+            <div class="segmented" id="time-select">
+              <button data-time="day" class="active">Día</button>
+              <button data-time="sunset">Tarde</button>
+              <button data-time="night">Noche</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <div class="setup-group" id="group-diff">
+            <label>Dificultad CPU</label>
+            <div class="segmented" id="diff-select">
+              <button data-diff="easy">Fácil</button>
+              <button data-diff="normal" class="active">Normal</button>
+              <button data-diff="hard">Pro</button>
+            </div>
+          </div>
+          <div class="setup-group" id="group-graphics">
+            <label>Gráficos (Móvil / PC)</label>
+            <div class="segmented" id="graphics-select">
+              <button data-gfx="low">Bajo</button>
+              <button data-gfx="medium">Medio</button>
+              <button data-gfx="high" class="active">Alto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-group" id="group-ball">
+          <label>Pelota</label>
+          <div class="segmented" id="ball-select">
+            <button data-ball="classic" class="active">Clásica</button>
+            <button data-ball="sunset" title="Ganá 1 partido para desbloquear">Atardecer</button>
+            <button data-ball="neon" title="Ganá 3 partidos para desbloquear">Neón</button>
+            <button data-ball="gold" title="Ganá la Copa Mundial para desbloquear">Dorada</button>
+          </div>
+        </div>
+
+        <div class="setup-row hidden" id="group-names">
+          <div class="setup-group">
+            <label>Nombre J1</label>
+            <input id="name-p1" class="select-input" type="text" maxlength="12" value="Pablo" placeholder="Pablo" />
+          </div>
+          <div class="setup-group">
+            <label>Nombre J2</label>
+            <input id="name-p2" class="select-input" type="text" maxlength="12" value="Juan" placeholder="Juan" />
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-stats" class="modal-stats hidden"></div>
+
+      <div class="modal-buttons">
+        <button id="btn-play" class="btn-primary">Jugar</button>
+        <button id="btn-continue-tourn" class="btn-secondary hidden">Continuar Torneo</button>
+        <button id="btn-resume" class="btn-secondary hidden">Seguir partido</button>
+      </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Match presentation, shown before every playable match -->
+  <div id="match-intro" class="match-intro hidden">
+    <div class="intro-topline">
+      <span class="intro-kicker">PRESENTACIÓN DEL PARTIDO</span>
+      <span id="intro-format" class="intro-format">1 SET • 15 PUNTOS</span>
+    </div>
+
+    <section class="intro-team intro-home" aria-label="Equipo local">
+      <span id="intro-home-side" class="intro-side-label">LOCAL</span>
+      <div class="intro-identity">
+        <span id="intro-home-flag" class="intro-flag">🇦🇷</span>
+        <div>
+          <h2 id="intro-home-name">Argentina</h2>
+          <span id="intro-home-code" class="intro-code">ARG</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="intro-versus" aria-hidden="true">VS</div>
+
+    <section class="intro-team intro-away" aria-label="Equipo visitante">
+      <span id="intro-away-side" class="intro-side-label">VISITANTE</span>
+      <div class="intro-identity">
+        <span id="intro-away-flag" class="intro-flag">🇧🇷</span>
+        <div>
+          <h2 id="intro-away-name">Brasil</h2>
+          <span id="intro-away-code" class="intro-code">BRA</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="intro-actions">
+      <button id="btn-intro-back" class="btn-secondary">Volver</button>
+      <button id="btn-intro-play" class="btn-primary">A la cancha</button>
+    </div>
+  </div>
+
+  <!-- Tournament Hub Overlay -->
+  <div id="tournament-overlay" class="overlay hidden">
+    <div class="modal modal-wide">
+      <div class="modal-tag">MUNDIAL DE SELECCIONES • 32 PAÍSES</div>
+      <h2 id="tourn-heading">Fase de Grupos</h2>
+      <p id="tourn-sub" class="tourn-sub">3 partidos • Victoria: 3 pts | Empate: 1 pt | Derrota: 0 pts • Clasifican los 2 mejores</p>
+
+      <div id="tourn-content" class="tourn-content"></div>
+
+      <div id="tourn-next-box" class="tourn-next-box">
+        <div id="tourn-next-label" class="tourn-next-label">Próximo partido</div>
+        <div id="tourn-next-match" class="tourn-next-match">🇦🇷 ARG vs 🇧🇷 BRA</div>
+      </div>
+
+      <div class="modal-buttons row-buttons">
+        <button id="btn-tourn-play" class="btn-primary">¡JUGAR PARTIDO!</button>
+        <button id="btn-tourn-sim" class="btn-secondary">Simular partido</button>
+        <button id="btn-tourn-exit" class="btn-secondary">Volver al menú</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch Controls (shown on touch devices during match) -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <div id="touch-joy" class="touch-joy">
+      <div id="touch-knob" class="touch-knob"></div>
+    </div>
+    <div class="touch-btns">
+      <button id="tbtn-switch" class="touch-btn touch-btn-sm hidden">⇄</button>
+      <button id="tbtn-feint" class="touch-btn touch-btn-sm">DEJADA</button>
+      <button id="tbtn-dive" class="touch-btn touch-btn-sm">PLANCHA</button>
+      <button id="tbtn-jump" class="touch-btn touch-btn-lg">SALTAR</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
