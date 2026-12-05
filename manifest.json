@@ -1,0 +1,26 @@
+{
+  "name": "Vóley 3D Arcade — Copa Mundial",
+  "short_name": "Vóley 3D",
+  "description": "Juego de vóley de playa 3D arcade con torneos mundiales, 2 jugadores y efectos en vivo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#071118",
+  "theme_color": "#0ea5e9",
+  "categories": ["games", "sports"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
